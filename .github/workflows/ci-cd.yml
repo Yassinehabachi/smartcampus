@@ -226,7 +226,10 @@ jobs:
         run: |
           kubectl port-forward svc/smartcampus 8081:80 &
           sleep 5
-          curl -fs http://localhost:8081/api/rooms | grep -q "Amphi"
+          TOKEN=$(curl -fs -X POST http://localhost:8081/api/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"username":"demo","password":"campus2026"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['token'])")
+          curl -fs -H "Authorization: Bearer $TOKEN" http://localhost:8081/api/rooms | grep -q "Amphi"
           kill %1
       - name: Remove manifests
         run: kubectl delete -f k8s/ --wait=true
@@ -288,4 +291,7 @@ jobs:
           done
           echo "Live service did not become healthy"; exit 1
       - name: Smoke test the live API
-        run: curl -fs --max-time 30 $LIVE_URL/api/rooms | grep -q "Amphi"
+        run: |
+          # the API now needs a JWT: the live site must serve the app and refuse anonymous API calls
+          curl -fs --max-time 30 $LIVE_URL/ | grep -q "SmartCampus"
+          test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 $LIVE_URL/api/rooms)" = "401"
