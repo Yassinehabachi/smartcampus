@@ -31,6 +31,10 @@ public class SecurityConfig {
     public SecurityConfig(@Value("${app.jwt-secret}") String secret) {
         // HS256 needs a key of at least 32 bytes
         this.key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        if (secret.startsWith("dev-only-secret")) {
+            org.slf4j.LoggerFactory.getLogger(SecurityConfig.class).warn(
+                    "Using the built-in dev JWT secret and demo password. Set APP_JWT_SECRET and APP_USERS_PASSWORD outside demos.");
+        }
     }
 
     @Bean
