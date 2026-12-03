@@ -25,14 +25,6 @@ class RoomControllerTest {
     MockMvc mvc;
 
     @Test
-    void rootEndpointGreets() throws Exception {
-        mvc.perform(get("/"))
-                .andExpect(status().isOk())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
-                        .content().string("Bienvenue sur SmartCampus !"));
-    }
-
-    @Test
     void listRoomsReturnsSeededRooms() throws Exception {
         mvc.perform(get("/api/rooms").with(jwt()))
                 .andExpect(status().isOk())

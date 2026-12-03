@@ -35,6 +35,23 @@ jobs:
           path: target/site/jacoco
           retention-days: 5
 
+  frontend-build:
+    name: Front-end build (React, TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Type-check and build
+        run: npm run build
+
   iac-validate:
     name: IaC & manifests validation (Terraform, Helm)
     runs-on: ubuntu-latest
@@ -104,12 +121,19 @@ jobs:
             sleep 5
           done
           curl -fs http://localhost:8082/actuator/health/readiness
-      - name: API checks
+      - name: API checks (JWT login, rooms, reservations, front-end)
         run: |
-          curl -fs http://localhost:8082/api/rooms | grep -q "Amphi"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8082/api/rooms)" = "401"
+          TOKEN=$(curl -fs -X POST http://localhost:8082/api/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"username":"demo","password":"campus2026"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['token'])")
+          curl -fs -H "Authorization: Bearer $TOKEN" http://localhost:8082/api/rooms | grep -q "Amphi"
           curl -fs -X POST http://localhost:8082/api/reservations \
+            -H "Authorization: Bearer $TOKEN" \
             -H 'Content-Type: application/json' \
             -d '{"roomId":1,"reservedBy":"CI","date":"2026-12-01","timeSlot":"10:00-12:00"}'
+          curl -fs http://localhost:8082/ | grep -q "SmartCampus"
+          curl -fs http://localhost:8082/rooms | grep -q "SmartCampus"
       - name: Prometheus scrapes the API
         run: |
           for i in $(seq 1 24); do
