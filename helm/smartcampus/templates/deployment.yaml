@@ -29,6 +29,18 @@ spec:
           value: "{{ .Values.postgresql.password }}"
         - name: SPRING_PROFILES_ACTIVE
           value: "{{ .Values.springProfile }}"
+        {{- if .Values.auth.existingSecret }}
+        - name: APP_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.auth.existingSecret }}
+              key: APP_JWT_SECRET
+        - name: APP_USERS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.auth.existingSecret }}
+              key: APP_USERS_PASSWORD
+        {{- end }}
         livenessProbe:
           httpGet:
             path: /actuator/health/liveness

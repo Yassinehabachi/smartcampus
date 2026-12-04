@@ -29,6 +29,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-smartcampus_db}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-smartcampus}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      # login (JWT): override in .env for anything beyond local demos
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
+      APP_USERS_PASSWORD: ${APP_USERS_PASSWORD:-campus2026}
     restart: on-failure
 
   prometheus:
