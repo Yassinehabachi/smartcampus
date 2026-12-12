@@ -41,7 +41,7 @@ flowchart LR
 
 ## Tech stack
 
-Java 17, Spring Boot 3.2.5 (Web, Data JPA, Actuator), PostgreSQL 15 (H2 for tests and the hosted demo), Maven, Docker (multi-stage, non-root), Kubernetes, Helm, GitHub Actions, Trivy, GHCR.
+Java 17, Spring Boot 3.2.5 (Web, Data JPA, Security, Actuator), React + TypeScript (Vite, Tailwind), PostgreSQL 15 (H2 for tests and the hosted demo), Maven, Docker (multi-stage, non-root), Kubernetes, Helm, GitHub Actions, Trivy, GHCR.
 
 ## Quickstart
 
@@ -56,26 +56,44 @@ The API is at http://localhost:8082. The Docker build compiles the app itself, s
 
 Without Docker: `mvn spring-boot:run -Dspring-boot.run.profiles=demo` starts the API on port 8080 with an in-memory database.
 
+## Front-end
+
+A React + TypeScript app (Vite, Tailwind, React Router, TanStack Query) lives in `frontend/`. The Docker build compiles it in a Node stage and Spring Boot serves it, so one image and one port give you the UI and the API. For local work: `cd frontend && npm install && npm run dev`.
+
+| Login | Rooms | Double booking refused (409) |
+| --- | --- | --- |
+| ![Login](docs/screenshots/login.png) | ![Rooms](docs/screenshots/rooms.png) | ![Double booking](docs/screenshots/double-booking.png) |
+
+Login uses Spring Security with a signed JWT. Users come from `APP_USERS`, the shared demo password from `APP_USERS_PASSWORD` and the signing key from `APP_JWT_SECRET`. The code has demo defaults so it starts locally, and logs a warning when it uses them. Set all three before exposing it anywhere (Render env vars, Helm values).
+
 ## API
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/` | Welcome message |
+| POST | `/api/auth/login` | Log in, returns a JWT (every other `/api` call needs `Authorization: Bearer <token>`) |
 | GET | `/api/rooms` | List rooms |
 | GET | `/api/rooms/{id}` | One room (404 if unknown) |
 | POST | `/api/rooms` | Create a room |
+| DELETE | `/api/rooms/{id}` | Delete a room |
 | GET | `/api/reservations` | List reservations |
-| POST | `/api/reservations` | Create a reservation (400 if `roomId` is unknown) |
+| POST | `/api/reservations` | Create a reservation (400 if `roomId` is unknown, 409 if the room is already booked for that date and slot) |
+| DELETE | `/api/reservations/{id}` | Cancel a reservation |
 | GET | `/actuator/health` | Health check |
 
 ```bash
-curl http://localhost:8082/api/rooms
+TOKEN=$(curl -s -X POST http://localhost:8082/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"yassine","password":"campus2026"}' | jq -r .token)
+
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8082/api/rooms
 
 curl -X POST http://localhost:8082/api/rooms \
+  -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"name":"Salle TD 12","capacity":40}'
 
 curl -X POST http://localhost:8082/api/reservations \
+  -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"roomId":1,"reservedBy":"Yassine","date":"2026-11-10","timeSlot":"08:30-10:30"}'
 ```
@@ -85,8 +103,8 @@ curl -X POST http://localhost:8082/api/reservations \
 | Stage | What is in the repo | Where it runs |
 | --- | --- | --- |
 | Plan and code | Git, pull requests, Dependabot (Maven, Docker, Actions, Terraform) | GitHub |
-| Build | Maven, multi-stage Dockerfile (non-root runtime) | CI |
-| Test | 7 JUnit/MockMvc tests on H2, JaCoCo coverage report (artifact) | CI |
+| Build | Maven, Vite front-end build, multi-stage Dockerfile (Node + Maven, non-root runtime) | CI |
+| Test | 9 JUnit/MockMvc tests on H2, JaCoCo coverage report (artifact) | CI |
 | Code and supply-chain security | CodeQL (Java), Trivy image scan with results in the Security tab | CI |
 | Infrastructure as Code | Terraform config (`terraform fmt` + `validate`), Helm lint and template for dev/staging/prod | CI |
 | Integration test | `docker compose --profile monitoring up`: API, Postgres, Prometheus scraping the API, Grafana with the provisioned dashboard | CI |
