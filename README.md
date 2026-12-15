@@ -1,7 +1,7 @@
 # SmartCampus
 
 ![Java 17](https://img.shields.io/badge/Java-17-orange?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-6DB33F?logo=springboot)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?logo=springboot)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-manifests%20%2B%20Helm-326CE5?logo=kubernetes&logoColor=white)
@@ -41,7 +41,7 @@ flowchart LR
 
 ## Tech stack
 
-Java 17, Spring Boot 3.2.5 (Web, Data JPA, Security, Actuator), React + TypeScript (Vite, Tailwind), PostgreSQL 15 (H2 for tests and the hosted demo), Maven, Docker (multi-stage, non-root), Kubernetes, Helm, GitHub Actions, Trivy, GHCR.
+Java 17, Spring Boot 3.5.16 (Web, Data JPA, Security, Actuator), React + TypeScript (Vite, Tailwind), PostgreSQL 15 (H2 for tests and the hosted demo), Maven, Docker (multi-stage, non-root), Kubernetes, Helm, GitHub Actions, Trivy, GHCR.
 
 ## Quickstart
 

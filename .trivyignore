@@ -1,0 +1,9 @@
+# Two spring-webmvc findings that no Spring Boot 3.5.x can clear: both are fixed only in
+# Spring Framework 7.0.9 (Spring Boot 4.x); 6.2.20 is enterprise-support-only.
+# This app is not exposed: no XsltView, no catch-all view mapping that renders a view, no SSE fragments.
+# CVE-2026-47884 - XsltView path limitation, SSRF/RCE, Trivy CRITICAL (Spring rates it Medium)
+# CVE-2026-47890 - SSE fragment stream corruption, Trivy CRITICAL (Spring rates it Low)
+# Both entries expire on 2027-03-01: from that date Trivy reports them again, so the review
+# cannot be forgotten. Drop them earlier once the project is on Spring Boot 4.
+CVE-2026-47884 exp:2027-03-01
+CVE-2026-47890 exp:2027-03-01

@@ -18,6 +18,10 @@ RUN mvn -B -q clean package -DskipTests --no-transfer-progress
 
 # ---- runtime stage ----
 FROM eclipse-temurin:25-jre-alpine
+# The base image ships its own OS packages, and the ones it currently ships carry HIGH findings
+# (busybox CVE-2026-140044, openssl CVE-2026-107494 and CVE-2026-124709). The fixed packages are
+# already in the Alpine 3.24 repository, so patch them here instead of waiting for a new base tag.
+RUN apk upgrade --no-cache
 RUN addgroup -S app && adduser -S app -G app
 WORKDIR /app
 COPY --from=build /build/target/*.jar app.jar
