@@ -32,4 +32,13 @@ public class RoomController {
         room.setId(null);
         return roomRepository.save(room);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteRoom(@PathVariable Long id) {
+        if (!roomRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Room not found");
+        }
+        roomRepository.deleteById(id);
+    }
 }

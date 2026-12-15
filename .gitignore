@@ -10,3 +10,5 @@ target/
 .env
 *.jar
 .DS_Store
+frontend/node_modules/
+frontend/dist/

@@ -18,6 +18,12 @@ postgresql:
   password: smartcampus_password
   port: 5432
 
+# Login (JWT). Create a Secret with APP_JWT_SECRET (32+ chars) and APP_USERS_PASSWORD, then set its name:
+#   kubectl create secret generic smartcampus-auth --from-literal=APP_JWT_SECRET=... --from-literal=APP_USERS_PASSWORD=...
+# Empty = built-in dev fallbacks (demo only, the app logs a warning).
+auth:
+  existingSecret: ""
+
 resources:
   limits:
     cpu: 500m
