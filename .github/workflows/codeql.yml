@@ -10,24 +10,37 @@ on:
 
 jobs:
   analyze:
-    name: Analyze (java-kotlin)
+    name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     permissions:
       security-events: write
       contents: read
       actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the Spring Boot API: compiled here, so CodeQL needs the manual build below
+          - language: java-kotlin
+            build-mode: manual
+          # the React + TypeScript front-end: nothing to compile for CodeQL, it reads the sources
+          - language: javascript-typescript
+            build-mode: none
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
+        if: matrix.language == 'java-kotlin'
         with:
           java-version: "17"
           distribution: temurin
           cache: maven
       - uses: github/codeql-action/init@v3
         with:
-          languages: java-kotlin
-          build-mode: manual
-      - run: mvn -B -DskipTests package --no-transfer-progress
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          config-file: ./.github/codeql/codeql-config.yml
+      - if: matrix.build-mode == 'manual'
+        run: mvn -B -DskipTests package --no-transfer-progress
       - uses: github/codeql-action/analyze@v3
         with:
-          category: "/language:java-kotlin"
+          category: "/language:${{ matrix.language }}"
