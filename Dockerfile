@@ -17,7 +17,7 @@ COPY --from=frontend /web/dist ./src/main/resources/static
 RUN mvn -B -q clean package -DskipTests --no-transfer-progress
 
 # ---- runtime stage ----
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN addgroup -S app && adduser -S app -G app
 WORKDIR /app
 COPY --from=build /build/target/*.jar app.jar
