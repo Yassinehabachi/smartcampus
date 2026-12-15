@@ -16,10 +16,6 @@
     <description>SmartCampus Enterprise DevOps Project</description>
     <properties>
         <java.version>17</java.version>
-        <!-- Flyway 10 is the first line where PostgreSQL support lives in its own module
-             (flyway-database-postgresql). Spring Boot 3.2.5 manages Flyway 9.22.3, so the
-             version is pinned here to keep core and the PostgreSQL module in step. -->
-        <flyway.version>10.10.0</flyway.version>
     </properties>
     <dependencies>
         <dependency>
@@ -74,7 +70,6 @@
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
-            <version>${flyway.version}</version>
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
