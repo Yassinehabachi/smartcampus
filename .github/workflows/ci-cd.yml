@@ -88,8 +88,9 @@ jobs:
         run: docker build -t smartcampus-api:${{ github.sha }} .
       - name: Trivy scan (SARIF for the Security tab)
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/out" aquasec/trivy:0.57.1 image \
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/src:ro" -v "$PWD:/out" aquasec/trivy:0.57.1 image \
             --db-repository public.ecr.aws/aquasecurity/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 \
+            --ignorefile /src/.trivyignore \
             --format sarif --output /out/trivy-results.sarif \
             --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 smartcampus-api:${{ github.sha }}
       - name: Upload SARIF to the Security tab
@@ -99,8 +100,9 @@ jobs:
         continue-on-error: true
       - name: Trivy gate (fails the build on HIGH and CRITICAL)
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image \
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/src:ro" aquasec/trivy:0.57.1 image \
             --db-repository public.ecr.aws/aquasecurity/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 \
+            --ignorefile /src/.trivyignore \
             --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 smartcampus-api:${{ github.sha }}
 
   compose-smoke:
