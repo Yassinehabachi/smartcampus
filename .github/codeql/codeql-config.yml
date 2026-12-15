@@ -1,0 +1,7 @@
+name: "SmartCampus CodeQL configuration"
+
+# Only this project's own sources: the Spring Boot API and the React front-end.
+# Keeps the analysis on the code we write (no build output, no vendored files).
+paths:
+  - src/main/java
+  - frontend/src

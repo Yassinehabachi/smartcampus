@@ -86,23 +86,22 @@ jobs:
       - uses: docker/setup-buildx-action@v4
       - name: Build image
         run: docker build -t smartcampus-api:${{ github.sha }} .
-      - name: Trivy scan (table, report only)
-        run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image \
-            --db-repository public.ecr.aws/aquasecurity/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 \
-            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 smartcampus-api:${{ github.sha }}
       - name: Trivy scan (SARIF for the Security tab)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/out" aquasec/trivy:0.57.1 image \
             --db-repository public.ecr.aws/aquasecurity/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 \
             --format sarif --output /out/trivy-results.sarif \
             --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 smartcampus-api:${{ github.sha }}
-      - name: Upload SARIF
-        if: github.event_name == 'push'
+      - name: Upload SARIF to the Security tab
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: trivy-results.sarif
         continue-on-error: true
+      - name: Trivy gate (fails the build on HIGH and CRITICAL)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image \
+            --db-repository public.ecr.aws/aquasecurity/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 smartcampus-api:${{ github.sha }}
 
   compose-smoke:
     name: Integration test (compose + Prometheus + Grafana)

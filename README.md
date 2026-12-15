@@ -41,7 +41,7 @@ flowchart LR
 
 ## Tech stack
 
-Java 17, Spring Boot 3.2.5 (Web, Data JPA, Security, Actuator), React + TypeScript (Vite, Tailwind), PostgreSQL 15 (H2 for tests and the hosted demo), Maven, Docker (multi-stage, non-root), Kubernetes, Helm, GitHub Actions, Trivy, GHCR.
+Java 17, Spring Boot 3.2.5 (Web, Data JPA, Security, Actuator), React + TypeScript (Vite, Tailwind), PostgreSQL 15 (H2 for the unit tests and the hosted demo), Flyway migrations, Maven, Docker (multi-stage, non-root), Kubernetes, Helm, GitHub Actions, Trivy, GHCR.
 
 ## Quickstart
 
@@ -102,10 +102,10 @@ curl -X POST http://localhost:8082/api/reservations \
 
 | Stage | What is in the repo | Where it runs |
 | --- | --- | --- |
-| Plan and code | Git, pull requests, Dependabot (Maven, Docker, Actions, Terraform) | GitHub |
+| Plan and code | Git, pull requests, Dependabot (Maven, npm, Docker, Actions, Terraform) | GitHub |
 | Build | Maven, Vite front-end build, multi-stage Dockerfile (Node + Maven, non-root runtime) | CI |
-| Test | 9 JUnit/MockMvc tests on H2, JaCoCo coverage report (artifact) | CI |
-| Code and supply-chain security | CodeQL (Java), Trivy image scan with results in the Security tab | CI |
+| Test | 10 tests: 9 JUnit/MockMvc on H2 plus 1 Testcontainers test of the double-booking rule on real PostgreSQL, JaCoCo coverage report (artifact) | CI |
+| Code and supply-chain security | CodeQL (Java and TypeScript), Trivy image scan that fails the job on HIGH/CRITICAL findings, results in the Security tab on pushes and pull requests | CI |
 | Infrastructure as Code | Terraform config (`terraform fmt` + `validate`), Helm lint and template for dev/staging/prod | CI |
 | Integration test | `docker compose --profile monitoring up`: API, Postgres, Prometheus scraping the API, Grafana with the provisioned dashboard | CI |
 | Kubernetes test | kind cluster: raw manifests, then the Helm chart, each checked through a Service | CI |
@@ -141,7 +141,7 @@ Jenkins runs at http://localhost:8085 (user `admin`, password from `JENKINS_ADMI
 ### Pipeline files
 
 - `.github/workflows/ci-cd.yml`: build, test, scans, validation, compose and kind tests, publish, deploy check.
-- `.github/workflows/codeql.yml`: CodeQL on push, pull request and weekly.
+- `.github/workflows/codeql.yml`: CodeQL on push, pull request and weekly, one job per language (Java, TypeScript) with the paths in `.github/codeql/codeql-config.yml`.
 - `.github/dependabot.yml`: weekly dependency updates.
 - `Jenkinsfile`: build and test stages, kept as an alternative pipeline.
 
@@ -167,4 +167,17 @@ The k8s Secret, the Postgres manifest and the default Helm values hold demo cred
 mvn test
 ```
 
-Tests use the `test` profile (in-memory H2), so no database is required.
+The 9 unit and API tests use the `test` profile (in-memory H2), so no database is required.
+`ReservationDoubleBookingPostgresTest` checks the double-booking rule against a real PostgreSQL 16
+started by Testcontainers: it needs a Docker daemon and is skipped automatically when there is none,
+so `mvn test` still passes without Docker. CI runners have Docker, so there it runs.
+
+## Database schema
+
+The schema is versioned with Flyway: `src/main/resources/db/migration/V1__init.sql` is the baseline
+(`rooms`, `reservations`, the tables the JPA entities map to). Flyway applies the migrations at
+startup and Hibernate only validates the entities against the result
+(`spring.jpa.hibernate.ddl-auto=validate`), so the schema no longer drifts by accident.
+`spring.flyway.baseline-on-migrate=true` lets Flyway adopt a database that already has this schema
+from before the migrations existed: it baselines it at V1 instead of failing on the tables that are
+already there.
