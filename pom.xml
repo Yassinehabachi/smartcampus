@@ -16,6 +16,9 @@
     <description>SmartCampus Enterprise DevOps Project</description>
     <properties>
         <java.version>17</java.version>
+        <tomcat.version>10.1.59</tomcat.version>
+        <jackson-bom.version>2.21.7</jackson-bom.version>
+        <postgresql.version>42.7.12</postgresql.version>
     </properties>
     <dependencies>
         <dependency>
