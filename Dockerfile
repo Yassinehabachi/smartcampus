@@ -10,11 +10,21 @@ RUN npm run build
 FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /build
 COPY pom.xml .
-RUN mvn -B -q dependency:go-offline --no-transfer-progress
+# Maven Central sometimes answers 429 (rate limit) to shared CI runner IPs.
+# Retry with a growing pause instead of failing the whole pipeline on it.
+RUN for i in 1 2 3 4; do \
+      mvn -B -q dependency:go-offline --no-transfer-progress && exit 0; \
+      echo "dependency:go-offline failed (attempt $i/4), retrying in $((i * 15))s"; \
+      sleep $((i * 15)); \
+    done; exit 1
 COPY src ./src
 # the React app is served by Spring Boot from classpath:/static
 COPY --from=frontend /web/dist ./src/main/resources/static
-RUN mvn -B -q clean package -DskipTests --no-transfer-progress
+RUN for i in 1 2 3 4; do \
+      mvn -B -q clean package -DskipTests --no-transfer-progress && exit 0; \
+      echo "mvn package failed (attempt $i/4), retrying in $((i * 15))s"; \
+      sleep $((i * 15)); \
+    done; exit 1
 
 # ---- runtime stage ----
 FROM eclipse-temurin:25-jre-alpine
