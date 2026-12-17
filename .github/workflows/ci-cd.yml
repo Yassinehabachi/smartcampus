@@ -275,23 +275,25 @@ jobs:
 
   deploy-verify:
     name: CD - verify the Render deployment
-    # Render auto-deploys main once all checks above pass ("After CI checks pass").
+    # Render auto-deploys main on push, and its build takes a few minutes. The old
+    # container answers /actuator/health the whole time, so poll for the new build
+    # instead of asserting once on whatever is currently live.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: publish
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - name: Wait for the live service to be healthy
+      - name: Wait for the new build to be live
         run: |
-          sleep 60
           for i in $(seq 1 40); do
-            if curl -fs --max-time 30 $LIVE_URL/actuator/health | grep -q '"status":"UP"'; then
-              echo "Live service is UP"; exit 0
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 $LIVE_URL/api/rooms || true)
+            page=$(curl -fs --max-time 30 $LIVE_URL/ || true)
+            if [ "$code" = "401" ] && printf '%s' "$page" | grep -q "SmartCampus"; then
+              echo "Live service is on the new build: the SPA is served and /api/rooms answers 401"
+              exit 0
             fi
-            sleep 15
+            echo "attempt $i/40: /api/rooms=$code, still waiting for the new build"
+            sleep 30
           done
-          echo "Live service did not become healthy"; exit 1
-      - name: Smoke test the live API
-        run: |
-          # the API now needs a JWT: the live site must serve the app and refuse anonymous API calls
-          curl -fs --max-time 30 $LIVE_URL/ | grep -q "SmartCampus"
-          test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 $LIVE_URL/api/rooms)" = "401"
+          echo "The live service never served the new build: /api/rooms still does not answer 401 after 20 minutes"
+          exit 1
