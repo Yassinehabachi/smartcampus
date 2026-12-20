@@ -7,7 +7,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---- build stage ----
-FROM maven:3.10.0-eclipse-temurin-27 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /build
 COPY pom.xml .
 # Maven Central sometimes answers 429 (rate limit) to shared CI runner IPs.
