@@ -125,6 +125,37 @@ describe('assistant page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/déjà réservé/i);
   });
 
+
+  it("rend la réponse du modèle en Markdown et jamais les astérisques", async () => {
+    vi.mocked(api.assistantChat).mockResolvedValue(reply({
+      reply:
+        'Annulation confirmée : **Salle TP DevOps B2**, le **23 décembre 2026**, créneau *10h30* (`10:30-12:30`).\n'
+        + '- réservation supprimée\n- aucune autre réservation demain',
+      tools: [{ tool: 'prepare_cancellation', label: 'Annulation préparée' }],
+    }));
+
+    await ask('Annule ma réservation de demain à 10h30');
+
+    expect((await screen.findByText('Salle TP DevOps B2')).tagName).toBe('STRONG');
+    expect(screen.getByText('23 décembre 2026').tagName).toBe('STRONG');
+    expect(screen.getByText('10h30').tagName).toBe('EM');
+    expect(screen.getByText('10:30-12:30').tagName).toBe('CODE');
+    const items = screen.getAllByRole('listitem').map((item) => item.textContent);
+    expect(items).toContain('réservation supprimée');
+    expect(items).toContain('aucune autre réservation demain');
+    expect(document.body.textContent).not.toContain('**');
+    expect(document.body.textContent).not.toContain('*10h30*');
+  });
+
+  it('supprime un marqueur gras non fermé au lieu de l\'afficher', async () => {
+    vi.mocked(api.assistantChat).mockResolvedValue(reply({ reply: 'La salle **TP DevOps B2 est libre demain.' }));
+
+    await ask('La salle TP DevOps est-elle libre ?');
+
+    expect(await screen.findByText('La salle TP DevOps B2 est libre demain.')).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('**');
+  });
+
   it("prévient quand aucune clé API n'est configurée", async () => {
     vi.mocked(api.assistantStatus).mockResolvedValue({ configured: false, model: '', provider: '' });
     render(<Assistant />);
