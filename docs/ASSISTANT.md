@@ -148,6 +148,14 @@ The second transaction waits for the lock, then sees the first booking (READ COM
 409. A proposal is also **single-use**: it is removed atomically from memory before the write, so two
 simultaneous clicks give one success and 404s for the rest.
 
+### Known limit: several replicas
+
+Pending proposals are kept **in memory, per instance**. With several replicas, a proposal created on
+one pod cannot be confirmed on another: the user gets "this proposal no longer exists" and has to
+ask again. Nothing can be written twice, since the proposal is single-use server-side; a genuinely
+multi-replica deployment needs sticky sessions or a shared store (Redis, a dedicated table), which
+is not done here. Single-instance demos, local runs and `docker compose` are unaffected.
+
 Verified by `ConcurrentBookingPostgresTest` on a **real PostgreSQL** started by the test
 (`embedded-postgres`, nothing to install): 8 simultaneous threads on pairwise overlapping slots,
 5 rounds, the same proposal confirmed by 8 threads, and a proposal racing a direct booking of the
