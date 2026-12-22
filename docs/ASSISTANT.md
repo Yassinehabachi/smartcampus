@@ -111,6 +111,29 @@ ASSISTANT_LLM_BASE_URL=http://127.0.0.1:8099/v1 ASSISTANT_LLM_API_KEY=demo mvn s
 `tools/fake-llm.py` is a scripted stub, not a model: it only replays a fixed tool-call sequence so
 the HTTP path can be shown offline. Never deploy it.
 
+## Rate limit on the free tier (read this before a demo)
+
+Groq caps the free tier at **8 000 tokens per minute** for this model. One question costs roughly
+1 500 tokens per round (system prompt + 7 tool definitions + tool results), and a booking takes
+three rounds: **budget 4 000 to 5 000 tokens per booking**.
+
+In practice that is **about one question per minute**. Two questions within a minute return HTTP
+429 ("Rate limit reached ... tokens per minute"), which the app surfaces as **HTTP 503** with
+"Le service LLM a refusé la requête (HTTP 429)"; no proposal is created and nothing is written.
+Retry 10 to 20 seconds later.
+
+For a demo in front of a jury:
+
+1. ask the availability question, read the answer;
+2. wait for the minute to roll over, then ask for the booking;
+3. confirm the proposal (confirmation does not call the model, it is instant);
+4. for the cancellation, wait another minute before asking.
+
+Measured on 22 December 2026 with `openai/gpt-oss-120b`: 1.3-1.4 s per complete answer, correct
+tool choice on "salles libres demain à 10h30", on "réserve-moi la salle TP DevOps demain de 10h30
+à 12h30" (check_availability then prepare_reservation) and on "annule ma réservation de demain à
+10h30" (my_reservations then prepare_cancellation). A paid tier removes the limit.
+
 ## Tests
 
 ```bash

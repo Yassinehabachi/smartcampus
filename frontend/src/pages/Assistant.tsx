@@ -3,6 +3,7 @@ import { Bot, Check, Send, X } from 'lucide-react';
 import { api, ApiError, type AssistantAction, type AssistantStatus, type AssistantTurn } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { MessageText } from '@/components/MessageText';
 import { cn } from '@/lib/utils';
 
 interface Message {
@@ -184,7 +185,7 @@ export default function Assistant() {
                 <span className="mb-1 block text-[0.7rem] font-bold uppercase tracking-wide text-muted-foreground">
                   {message.role === 'user' ? 'Vous' : 'Assistant'}
                 </span>
-                <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
+                <MessageText content={message.content} />
 
                 {message.tools && message.tools.length > 0 && (
                   <ul aria-label="Données consultées" className="mt-2 flex flex-wrap gap-1.5">
