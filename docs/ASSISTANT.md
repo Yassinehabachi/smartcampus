@@ -134,6 +134,25 @@ tool choice on "salles libres demain à 10h30", on "réserve-moi la salle TP Dev
 à 12h30" (check_availability then prepare_reservation) and on "annule ma réservation de demain à
 10h30" (my_reservations then prepare_cancellation). A paid tier removes the limit.
 
+## Concurrency: two simultaneous confirmations
+
+"No overlapping booking" is only true if the check and the write cannot be interleaved. Creation is
+therefore serialised **per room**:
+
+1. `prepare()` validates the room, the date and the slot (fast failure, no lock);
+2. the transaction locks the room row (`@Lock(PESSIMISTIC_WRITE)` -> `SELECT ... FOR UPDATE`);
+3. the overlap is **re-checked under the lock**, then the booking is inserted, in the same
+   transaction.
+
+The second transaction waits for the lock, then sees the first booking (READ COMMITTED) and gets a
+409. A proposal is also **single-use**: it is removed atomically from memory before the write, so two
+simultaneous clicks give one success and 404s for the rest.
+
+Verified by `ConcurrentBookingPostgresTest` on a **real PostgreSQL** started by the test
+(`embedded-postgres`, nothing to install): 8 simultaneous threads on pairwise overlapping slots,
+5 rounds, the same proposal confirmed by 8 threads, and a proposal racing a direct booking of the
+same slot. Without the lock 5 of 8 bookings were accepted in a round; with it, exactly one.
+
 ## Tests
 
 ```bash

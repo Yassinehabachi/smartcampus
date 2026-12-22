@@ -80,6 +80,13 @@ public class ReservationService {
     @Transactional
     public Reservation create(String owner, Long roomId, String date, String timeSlot) {
         PreparedReservation prepared = prepare(roomId, date, timeSlot);
+        // The availability check in prepare() can be stale: two concurrent requests can both pass
+        // it. Lock the room, then check again under the lock before writing. That is what makes
+        // "no overlapping booking" true under concurrency.
+        rooms.lockById(prepared.roomId());
+        if (isTaken(prepared.roomId(), prepared.date(), prepared.timeSlot())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce créneau est déjà réservé pour cette salle.");
+        }
         return reservations.save(new Reservation(
                 null, prepared.roomId(), owner, prepared.date(), prepared.timeSlot()));
     }
