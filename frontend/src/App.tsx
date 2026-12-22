@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
-import { CalendarCheck, DoorOpen, LayoutDashboard, LogOut } from 'lucide-react';
+import { CalendarCheck, DoorOpen, LayoutDashboard, LogOut, MessageSquare } from 'lucide-react';
 import { getSession, setSession, type Session } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import Login from '@/pages/Login';
 import Dashboard from '@/pages/Dashboard';
 import Rooms from '@/pages/Rooms';
 import Reservations from '@/pages/Reservations';
+import Assistant from '@/pages/Assistant';
 
 const links = [
   { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
   { to: '/rooms', label: 'Salles', icon: DoorOpen, end: false },
   { to: '/reservations', label: 'Réservations', icon: CalendarCheck, end: false },
+  { to: '/assistant', label: 'Assistant', icon: MessageSquare, end: false },
 ];
 
 function Shell({ session, onLogout }: { session: Session; onLogout: () => void }) {
@@ -65,6 +67,7 @@ export default function App() {
         <Route index element={<Dashboard session={session} />} />
         <Route path="rooms" element={<Rooms />} />
         <Route path="reservations" element={<Reservations session={session} />} />
+        <Route path="assistant" element={<Assistant />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
       <Route path="/login" element={<Navigate to="/" replace />} />

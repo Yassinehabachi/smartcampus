@@ -34,6 +34,9 @@ flowchart LR
     end
 ```
 
+- **Assistant**: an in-app LLM assistant (open-source model, function calling on the real data) that
+  answers questions and *prepares* bookings or cancellations for the user to confirm. See
+  [docs/ASSISTANT.md](docs/ASSISTANT.md).
 - **Docker Compose**: `api` (port 8082 on the host) and `db` (PostgreSQL with a healthcheck, data in a named volume). Credentials come from `.env`. The optional `monitoring` profile adds Prometheus (9090) and Grafana (3000).
 - **Kubernetes** (`k8s/`): `smartcampus` Deployment (3 replicas, probes on `/actuator/health`) behind a ClusterIP Service, a `postgres` Deployment and Service, a ConfigMap and a Secret.
 - **Helm** (`helm/smartcampus/`): the same stack as a chart, with `values-dev.yaml`, `values-staging.yaml` and `values-prod.yaml`.

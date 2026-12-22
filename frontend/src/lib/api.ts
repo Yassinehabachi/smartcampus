@@ -2,6 +2,41 @@ export interface Room { id: number; name: string; capacity: number }
 export interface Reservation { id: number; roomId: number; reservedBy: string; date: string; timeSlot: string }
 export interface Session { token: string; username: string; role: string }
 
+export interface AssistantTool { tool: string; label: string }
+export interface AssistantTurn { role: 'user' | 'assistant'; content: string }
+
+/** A proposal prepared by the assistant: nothing is written until the user confirms. */
+export interface AssistantAction {
+  id: string;
+  type: 'reservation_create' | 'reservation_cancel';
+  roomId: number;
+  roomName: string;
+  date: string;
+  timeSlot: string;
+  summary: string;
+  expiresAt: string;
+}
+
+export interface AssistantAnswer {
+  reply: string;
+  tools: AssistantTool[];
+  model: string;
+  latencyMs: number;
+  action: AssistantAction | null;
+}
+
+export interface AssistantActionResult {
+  type: string;
+  status: string;
+  roomId: number;
+  roomName: string;
+  date: string;
+  timeSlot: string;
+  message: string;
+}
+
+export interface AssistantStatus { configured: boolean; model: string; provider: string }
+
 export const SLOTS = ['08:30-10:30', '10:30-12:30', '14:30-16:30', '16:30-18:30'];
 const KEY = 'sc_session';
 
@@ -46,4 +81,17 @@ export const api = {
   reserve: (r: Omit<Reservation, 'id'>) =>
     request<Reservation>('/api/reservations', { method: 'POST', body: JSON.stringify(r) }),
   cancel: (id: number) => request<void>(`/api/reservations/${id}`, { method: 'DELETE' }),
+  assistantStatus: () => request<AssistantStatus>('/api/assistant/status'),
+  assistantChat: (message: string, history: AssistantTurn[]) =>
+    request<AssistantAnswer>('/api/assistant/chat', {
+      method: 'POST',
+      body: JSON.stringify({ message, history }),
+    }),
+  // The only write path of the assistant: the user clicked Confirmer.
+  assistantConfirm: (actionId: string) =>
+    request<AssistantActionResult>(`/api/assistant/actions/${encodeURIComponent(actionId)}/confirm`, {
+      method: 'POST',
+    }),
+  assistantDiscard: (actionId: string) =>
+    request<void>(`/api/assistant/actions/${encodeURIComponent(actionId)}`, { method: 'DELETE' }),
 };

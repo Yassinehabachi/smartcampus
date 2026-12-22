@@ -54,7 +54,7 @@ class RoomControllerTest {
 
     @Test
     void reservationForSeededRoomIsPersisted() throws Exception {
-        String body = "{\"roomId\":1,\"reservedBy\":\"Test\",\"date\":\"2026-12-02\",\"timeSlot\":\"14:00-16:00\"}";
+        String body = "{\"roomId\":1,\"reservedBy\":\"Test\",\"date\":\"2030-01-02\",\"timeSlot\":\"14:00-16:00\"}";
         mvc.perform(post("/api/reservations").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists());
