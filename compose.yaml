@@ -32,6 +32,7 @@ services:
       # login (JWT): override in .env for anything beyond local demos
       APP_JWT_SECRET: ${APP_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
       APP_USERS_PASSWORD: ${APP_USERS_PASSWORD:-campus2026}
+      ASSISTANT_LLM_API_KEY: ${ASSISTANT_LLM_API_KEY}
     restart: on-failure
 
   prometheus:
