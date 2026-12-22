@@ -8,6 +8,8 @@ target/
 .idea/
 *.iml
 .env
+.env.*
+!.env.example
 *.jar
 .DS_Store
 frontend/node_modules/
