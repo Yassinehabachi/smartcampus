@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
   ({ className, ...props }, ref) => (
     <select ref={ref} {...props}
-      className={cn('flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', className)} />
+      className={cn('flex h-10 w-full appearance-none rounded-md border border-border bg-card px-3 text-sm text-foreground transition-colors hover:border-foreground/20 focus-visible:border-foreground focus-visible:outline-none', className)} />
   ),
 );
 Select.displayName = 'Select';

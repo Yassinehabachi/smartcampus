@@ -190,7 +190,7 @@ export function Charlie() {
       {open && (
         <section
           aria-label="Assistant Charlie"
-          className="ch-panel-in mb-3 w-[min(430px,calc(100vw-2rem))] rounded-2xl border bg-card p-4 shadow-2xl"
+          className="ch-panel-in mb-3 w-[min(430px,calc(100vw-2rem))] rounded-xl border border-border bg-card p-4 shadow-[0_4px_12px_rgba(0,0,0,0.10)]"
         >
           <header className="mb-3 flex items-center gap-3 border-b pb-3">
             <CharlieAvatar mood={shownMood} size={38} mini />
@@ -224,7 +224,7 @@ export function Charlie() {
 
       {bubble && !open && (
         <div role="status"
-          className="mb-2 mr-1 max-w-[260px] rounded-2xl rounded-br-sm border bg-card px-3 py-2 text-sm shadow-lg">
+          className="mb-2 mr-1 max-w-[260px] rounded-xl rounded-br-sm border border-border bg-card px-3 py-2 text-sm shadow-[0_4px_12px_rgba(0,0,0,0.08)]">
           {bubble}
         </div>
       )}
@@ -234,12 +234,12 @@ export function Charlie() {
           <button type="button" onClick={toggleVoice} aria-pressed={prefs.voice}
             title={prefs.voice ? 'Couper la voix' : 'Activer la voix'}
             aria-label={prefs.voice ? 'Couper la voix de Charlie' : 'Activer la voix de Charlie'}
-            className="grid h-7 w-7 place-items-center rounded-full border bg-card text-muted-foreground shadow-sm hover:text-foreground">
+            className="grid h-7 w-7 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-pill hover:text-foreground">
             {prefs.voice ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
           </button>
           <button type="button" onClick={hide} title="Cacher Charlie"
             aria-label="Cacher Charlie"
-            className="grid h-7 w-7 place-items-center rounded-full border bg-card text-muted-foreground shadow-sm hover:text-foreground">
+            className="grid h-7 w-7 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-pill hover:text-foreground">
             <EyeOff className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -251,7 +251,7 @@ export function Charlie() {
           aria-expanded={open}
           aria-label={open ? 'Fermer l’assistant Charlie' : 'Ouvrir l’assistant Charlie'}
           className={cn(
-            'grid h-[76px] w-[76px] place-items-center rounded-full bg-card/70 ring-1 ring-border shadow-lg backdrop-blur transition-transform sm:h-[96px] sm:w-[96px]',
+            'grid h-[76px] w-[76px] place-items-center rounded-full bg-card/80 ring-1 ring-border shadow-[0_4px_12px_rgba(0,0,0,0.10)] backdrop-blur transition-transform sm:h-[96px] sm:w-[96px]',
             'hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           )}
         >

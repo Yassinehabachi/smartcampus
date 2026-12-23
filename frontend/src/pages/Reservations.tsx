@@ -1,14 +1,23 @@
 import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CalendarDays } from 'lucide-react';
 import { api, ApiError, SLOTS, type Session } from '@/lib/api';
 import { charlieBus } from '@/lib/charlie';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHeader } from '@/components/ui/page-header';
 import { Select } from '@/components/ui/select';
 import { Table, TD, TH } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+
+const shortDate = (iso: string) => {
+  const date = new Date(`${iso}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+};
 
 export default function Reservations({ session }: { session: Session }) {
   const qc = useQueryClient();
@@ -42,39 +51,82 @@ export default function Reservations({ session }: { session: Session }) {
   const err = reserve.error && ((reserve.error as ApiError).status === 409 ? 'Ce créneau est déjà pris.' : (reserve.error as Error).message);
   return (
     <div className="grid gap-6">
-      <header><h1 className="text-2xl font-bold">Réservations</h1>
-        <p className="text-muted-foreground">Choisissez une salle, une date et un créneau.</p></header>
-      <Card><CardContent className="p-6">
-        <form onSubmit={submit} className="grid gap-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-2"><Label htmlFor="room">Salle</Label>
-              <Select id="room" value={roomId} onChange={(e) => { setRoomId(e.target.value); reserve.reset(); }} required>
-                <option value="">Choisir…</option>
-                {(rooms.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} ({r.capacity})</option>)}
-              </Select></div>
-            <div className="grid gap-2"><Label htmlFor="date">Date</Label>
-              <Input id="date" type="date" min={today} value={date} onChange={(e) => { setDate(e.target.value); reserve.reset(); }} required /></div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {SLOTS.map((s) => (
-              <button type="button" key={s} disabled={!!roomId && taken(s)} onClick={() => setSlot(s)}
-                className={cn('rounded-md border px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:line-through',
-                  s === slot ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-secondary')}>{s}</button>))}
-          </div>
-          <div className="flex items-center gap-4">
-            <Button disabled={!roomId || reserve.isPending}>Réserver</Button>
-            {reserve.isSuccess && <p className="text-sm font-medium text-green-600">Réservation confirmée.</p>}
-            {err && <p className="text-sm font-medium text-destructive">{err}</p>}
-          </div>
-        </form>
-      </CardContent></Card>
+      <PageHeader title="Réservations" description="Choisissez une salle, une date et un créneau." />
+
       <Card>
-        <CardHeader><CardTitle>Toutes les réservations</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Nouvelle réservation</CardTitle>
+          <p className="text-[13px] text-muted-foreground">
+            Les créneaux déjà pris pour la salle et la date choisies sont barrés.
+          </p>
+        </CardHeader>
         <CardContent>
-          <Table><thead><tr><TH>Date</TH><TH>Créneau</TH><TH>Salle</TH><TH>Par</TH><TH /></tr></thead>
-            <tbody>{list.map((v) => (
-              <tr key={v.id}><TD>{v.date}</TD><TD>{v.timeSlot}</TD><TD>{roomName(v.roomId)}</TD><TD className="capitalize">{v.reservedBy}</TD>
-                <TD><Button variant="destructive" size="sm" onClick={() => cancel.mutate(v.id)}>Annuler</Button></TD></tr>))}</tbody></Table>
+          <form onSubmit={submit} className="grid gap-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor="room" className="text-[13px] font-medium text-muted-foreground">Salle</Label>
+                <Select id="room" value={roomId} onChange={(e) => { setRoomId(e.target.value); reserve.reset(); }} required>
+                  <option value="">Choisir…</option>
+                  {(rooms.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} ({r.capacity})</option>)}
+                </Select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="date" className="text-[13px] font-medium text-muted-foreground">Date</Label>
+                <Input id="date" type="date" min={today} value={date} onChange={(e) => { setDate(e.target.value); reserve.reset(); }} required />
+              </div>
+            </div>
+
+            <div className="grid gap-1.5">
+              <span className="text-[13px] font-medium text-muted-foreground">Créneau</span>
+              {/* Pill group: the active slot is a white pill inside a soft wrapper. */}
+              <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-secondary/70 p-1" role="group" aria-label="Créneau">
+                {SLOTS.map((s) => {
+                  const isTaken = !!roomId && taken(s);
+                  return (
+                    <button type="button" key={s} disabled={isTaken} onClick={() => setSlot(s)}
+                      aria-pressed={s === slot}
+                      className={cn(
+                        'rounded-md px-3 py-1.5 text-[13px] font-medium tabular-nums transition-colors',
+                        s === slot ? 'bg-card text-foreground shadow-pill' : 'text-muted-foreground hover:text-foreground',
+                        isTaken && 'cursor-not-allowed text-muted-soft line-through hover:text-muted-soft',
+                      )}>{s}</button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+              <Button disabled={!roomId || reserve.isPending}>Réserver</Button>
+              {reserve.isSuccess && <p className="text-sm font-medium text-success">Réservation confirmée.</p>}
+              {err && <p className="text-sm font-medium text-destructive">{err}</p>}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex-row items-center justify-between gap-3">
+          <CardTitle>Toutes les réservations</CardTitle>
+          <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+            <CalendarDays className="h-3.5 w-3.5" /> {list.length} au total
+          </span>
+        </CardHeader>
+        <CardContent>
+          {list.length === 0 ? <p className="py-6 text-sm text-muted-foreground">Aucune réservation pour l'instant.</p> : (
+            <Table>
+              <thead><tr><TH>Date</TH><TH>Créneau</TH><TH>Salle</TH><TH>Par</TH><TH><span className="sr-only">Actions</span></TH></tr></thead>
+              <tbody>{list.map((v) => (
+                <tr key={v.id}>
+                  <TD className="whitespace-nowrap capitalize">{shortDate(v.date)}</TD>
+                  <TD className="whitespace-nowrap tabular-nums text-muted-foreground">{v.timeSlot}</TD>
+                  <TD className="font-medium">{roomName(v.roomId)}</TD>
+                  <TD className="capitalize text-muted-foreground">{v.reservedBy}</TD>
+                  <TD className="text-right">
+                    <Button variant="ghost" size="sm" className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      onClick={() => cancel.mutate(v.id)}>Annuler</Button>
+                  </TD>
+                </tr>))}</tbody>
+            </Table>)}
         </CardContent>
       </Card>
     </div>

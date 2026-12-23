@@ -164,7 +164,7 @@ export function AssistantChat({
   const body = (
     <>
       {notConfigured && (
-        <p role="alert" className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <p role="alert" className="mb-4 rounded-md border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           Assistant non configuré : définissez <code>ASSISTANT_LLM_API_KEY</code> puis redémarrez le serveur.
           Le reste de l'application fonctionne normalement.
         </p>
@@ -172,7 +172,7 @@ export function AssistantChat({
 
       <div className={cn('mb-4 flex items-center justify-between gap-3', compact && 'mb-2')}>
         <div className="flex items-center gap-2">
-          {!compact && <Bot className="h-5 w-5 text-primary" />}
+          {!compact && <Bot className="h-5 w-5 text-foreground" />}
           {!compact && <h2 className="font-semibold">Conversation</h2>}
           {compact && status?.configured && (
             <span className="text-[0.7rem] text-muted-foreground">{status.model} · {status.provider}</span>
@@ -197,7 +197,7 @@ export function AssistantChat({
             <div className="flex flex-col gap-2">
               {SUGGESTIONS.map((suggestion) => (
                 <button key={suggestion} type="button" onClick={() => void send(suggestion)}
-                  className="rounded-md border bg-background px-3 py-2 text-left text-sm hover:border-primary hover:text-primary">
+                  className="rounded-md border border-border bg-card px-3 py-2 text-left text-sm text-foreground transition-colors hover:border-foreground/20 hover:bg-secondary">
                   {suggestion}
                 </button>
               ))}
@@ -208,8 +208,8 @@ export function AssistantChat({
         {messages.map((message) => (
           <article key={message.id}
             className={cn('max-w-[min(720px,100%)] rounded-xl border px-4 py-3',
-              message.role === 'user' ? 'self-end bg-primary/5' : 'self-start bg-card')}>
-            <span className="mb-1 block text-[0.7rem] font-bold uppercase tracking-wide text-muted-foreground">
+              message.role === 'user' ? 'self-end border-border bg-secondary' : 'self-start border-border bg-card')}>
+            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.04em] text-muted-soft">
               {message.role === 'user' ? 'Vous' : 'Assistant'}
             </span>
             <MessageText content={message.content} />
@@ -217,7 +217,7 @@ export function AssistantChat({
             {message.tools && message.tools.length > 0 && (
               <ul aria-label="Données consultées" className="mt-2 flex flex-wrap gap-1.5">
                 {message.tools.map((tool, index) => (
-                  <li key={`${tool}-${index}`} className="rounded-full border bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
+                  <li key={`${tool}-${index}`} className="rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                     {tool}
                   </li>
                 ))}
@@ -226,8 +226,8 @@ export function AssistantChat({
 
             {message.action && (
               <div role="group" aria-label="Proposition à confirmer"
-                className="mt-3 rounded-lg border border-primary/30 bg-secondary/60 p-3">
-                <p className="text-[0.7rem] font-bold uppercase tracking-wide text-primary">À confirmer</p>
+                className="mt-3 rounded-lg border border-border bg-secondary p-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">À confirmer</p>
                 <p className="mt-1 text-sm font-medium">{message.action.summary}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Rien n'est enregistré avant votre confirmation. La proposition expire après 10 minutes.
@@ -244,12 +244,12 @@ export function AssistantChat({
               </div>
             )}
 
-            {message.done && <p role="status" className="mt-2 text-sm font-medium text-green-600">{message.done}</p>}
+            {message.done && <p role="status" className="mt-2 text-sm font-medium text-success">{message.done}</p>}
           </article>
         ))}
 
         {pending && (
-          <article className="self-start rounded-xl border bg-card px-4 py-3 text-sm italic text-muted-foreground">
+          <article className="self-start rounded-lg border border-border bg-card px-4 py-3 text-sm italic text-muted-foreground">
             Recherche dans les salles et les réservations…
           </article>
         )}
@@ -262,7 +262,7 @@ export function AssistantChat({
         <textarea id={inputId} rows={2} value={input} disabled={pending} autoFocus={autoFocusInput}
           placeholder="Ex. : quelles salles sont libres vendredi à 14h30 ?"
           onChange={(event) => setInput(event.target.value)} onKeyDown={keyDown}
-          className="min-h-14 flex-1 resize-y rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+          className="min-h-14 flex-1 resize-y rounded-md border border-border bg-card px-3 py-2 text-sm transition-colors placeholder:text-muted-soft hover:border-foreground/20 focus:border-foreground focus:outline-none" />
         <Button type="submit" disabled={pending || input.trim() === ''}>
           <Send className="h-4 w-4" /> Envoyer
         </Button>
@@ -274,5 +274,5 @@ export function AssistantChat({
   );
 
   if (compact) return <div>{body}</div>;
-  return <Card><CardContent className="p-6">{body}</CardContent></Card>;
+  return <Card><CardContent className="p-5 md:p-6">{body}</CardContent></Card>;
 }

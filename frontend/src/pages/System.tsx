@@ -26,9 +26,9 @@ function when(iso: string | null): string {
 
 function Pill({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span className={cn('inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold',
-      ok ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700')}>
-      <span className={cn('h-1.5 w-1.5 rounded-full', ok ? 'bg-green-600' : 'bg-red-600')} />
+    <span className={cn('inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-medium',
+      ok ? 'border-success/25 bg-success/10 text-success' : 'border-destructive/25 bg-destructive/10 text-destructive')}>
+      <span className={cn('h-1.5 w-1.5 rounded-full', ok ? 'bg-success' : 'bg-destructive')} />
       {label}
     </span>
   );
@@ -45,7 +45,7 @@ function Sparkline({ samples }: { samples: { ms: number; ok: boolean }[] }) {
       {samples.map((sample, index) => (
         <div key={index}
           title={`${Math.round(sample.ms)} ms`}
-          className={cn('max-w-[22px] flex-1 rounded-t-sm', sample.ok ? 'bg-primary/70' : 'bg-destructive/70')}
+          className={cn('max-w-[22px] flex-1 rounded-t-sm', sample.ok ? 'bg-foreground/75' : 'bg-destructive/70')}
           style={{ height: `${Math.max(6, (sample.ms / max) * 100)}%` }} />
       ))}
     </div>
@@ -57,7 +57,7 @@ function Stat({ icon: Icon, title, children }: { icon: typeof Server; title: str
     <Card>
       <CardHeader className="flex-row items-center gap-2 space-y-0">
         <Icon className="h-4 w-4 text-muted-foreground" />
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <CardTitle className="text-[13px] font-medium text-muted-foreground">{title}</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-1 pt-0">{children}</CardContent>
     </Card>
@@ -92,8 +92,8 @@ export default function System() {
     <div className="grid gap-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Système</h1>
-          <p className="text-muted-foreground">
+          <h1 className="text-[26px] font-semibold leading-8 tracking-display md:text-[28px]">Système</h1>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
             État réel de l'API, de la base et de la dernière construction. Rafraîchi toutes les 10 secondes.
           </p>
         </div>
@@ -103,13 +103,13 @@ export default function System() {
       </header>
 
       {status.isError && (
-        <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <p role="alert" className="rounded-md border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           Impossible de lire l'état du serveur : {String((status.error as Error).message)}
         </p>
       )}
 
       <div className={cn('rounded-lg border px-4 py-3 text-sm font-medium',
-        healthy ? 'border-green-200 bg-green-50 text-green-800' : 'border-amber-200 bg-amber-50 text-amber-800')}>
+        healthy ? 'border-success/30 bg-success/5 text-foreground' : 'border-warning/40 bg-warning/5 text-foreground')}>
         {data
           ? (healthy ? 'Tout est opérationnel : API et base de données répondent.' : 'Service dégradé : au moins une dépendance ne répond pas.')
           : 'Lecture de l’état du serveur…'}
@@ -141,7 +141,7 @@ export default function System() {
             <>
               <p className="text-lg font-semibold">{data.build.version}</p>
               <p className="text-sm text-muted-foreground">
-                commit <code className="rounded bg-secondary px-1">{data.build.commit.slice(0, 7)}</code>
+                commit <code className="rounded border border-border bg-secondary px-1 text-[12px]">{data.build.commit.slice(0, 7)}</code>
               </p>
               <p className="text-xs text-muted-foreground">Construit le {when(data.build.time)}</p>
             </>
@@ -165,7 +165,7 @@ export default function System() {
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-muted-foreground" />
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-[13px] font-medium text-muted-foreground">
               Latence des appels API (cette session)
             </CardTitle>
           </div>
@@ -180,7 +180,7 @@ export default function System() {
               { label: 'erreurs', value: String(telemetry.errors) },
             ].map((item) => (
               <div key={item.label}>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">{item.label}</p>
+                <p className="text-[13px] font-medium text-muted-foreground">{item.label}</p>
                 <p className="text-xl font-semibold">{item.value}</p>
               </div>
             ))}
@@ -205,7 +205,7 @@ export default function System() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Compagnon Charlie</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Compagnon Charlie</CardTitle></CardHeader>
         <CardContent className="flex flex-wrap items-center gap-3">
           <Button variant={prefs.enabled ? 'default' : 'outline'} size="sm"
             onClick={() => charliePrefs.set({ enabled: !prefs.enabled })}>
