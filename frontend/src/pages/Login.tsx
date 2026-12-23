@@ -15,14 +15,14 @@ function SchedulePreview() {
     { slot: '14:30', room: 'Laboratoire Réseau', places: '24 places', state: 'Libre' },
   ];
   return (
-    <div className="mt-10 w-full max-w-sm rounded-lg bg-white p-4 text-[#111111]">
+    <div className="mt-10 w-full max-w-sm rounded-lg bg-white p-4 pb-5 text-[#111111]">
       <div className="flex items-center justify-between">
         <p className="text-[13px] font-semibold">Créneaux du jour</p>
         <span className="text-[11px] font-medium text-[#6b7280]">Aperçu</span>
       </div>
-      <ul className="mt-3 divide-y divide-[#e5e7eb]">
+      <ul className="mt-3">
         {rows.map((r) => (
-          <li key={r.slot} className="flex items-center gap-3 py-2.5">
+          <li key={r.slot} className="flex items-center gap-3 border-b border-[#e5e7eb] py-3 last:border-b-0 last:pb-0">
             <span className="w-11 shrink-0 text-[13px] font-medium tabular-nums text-[#374151]">{r.slot}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13px] font-medium">{r.room}</span>
@@ -60,7 +60,7 @@ export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
           Amphis, salles TP et laboratoires du campus, en temps réel.
         </p>
         <SchedulePreview />
-        <div className="mt-8 flex items-center gap-6 text-[13px] text-[#a1a1aa]">
+        <div className="mt-8 flex items-center gap-6 text-[13px] text-[#d4d4d8]">
           <span className="flex items-center gap-1.5"><DoorOpen className="h-3.5 w-3.5" /> Salles du campus</span>
           <span className="flex items-center gap-1.5"><CalendarCheck className="h-3.5 w-3.5" /> Créneaux en direct</span>
         </div>
