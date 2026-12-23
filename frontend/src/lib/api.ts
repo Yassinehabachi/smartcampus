@@ -1,3 +1,5 @@
+import { perfStore } from '@/lib/perf';
+
 export interface Room { id: number; name: string; capacity: number }
 export interface Reservation { id: number; roomId: number; reservedBy: string; date: string; timeSlot: string }
 export interface Session { token: string; username: string; role: string }
@@ -37,6 +39,13 @@ export interface AssistantActionResult {
 
 export interface AssistantStatus { configured: boolean; model: string; provider: string }
 
+export interface SystemStatus {
+  api: { status: string; uptimeSeconds: number; javaVersion: string; profiles: string[] };
+  database: { status: string; latencyMs: number; product: string; detail: string | null };
+  build: { version: string; artifact: string; time: string | null; commit: string };
+  assistant: { configured: boolean; model: string };
+}
+
 export const SLOTS = ['08:30-10:30', '10:30-12:30', '14:30-16:30', '16:30-18:30'];
 const KEY = 'sc_session';
 
@@ -52,13 +61,22 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const session = getSession();
-  const res = await fetch(path, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
-    },
-  });
+  // Every call is timed so the Système page can show what the browser actually waited for.
+  const started = typeof performance !== 'undefined' ? performance.now() : 0;
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
+      },
+    });
+  } catch (cause) {
+    perfStore.record(path, (typeof performance !== 'undefined' ? performance.now() : 0) - started, false);
+    throw cause;
+  }
+  perfStore.record(path, (typeof performance !== 'undefined' ? performance.now() : 0) - started, res.ok);
   if (res.status === 401 && session && !path.includes('/auth/')) {
     setSession(null);
     window.location.href = '/login';
@@ -94,4 +112,5 @@ export const api = {
     }),
   assistantDiscard: (actionId: string) =>
     request<void>(`/api/assistant/actions/${encodeURIComponent(actionId)}`, { method: 'DELETE' }),
+  systemStatus: () => request<SystemStatus>('/api/system/status'),
 };

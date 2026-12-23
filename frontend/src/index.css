@@ -15,3 +15,40 @@
   * { @apply border-border; }
   body { @apply bg-background text-foreground antialiased; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 }
+
+/* ------------------------------------------------------------------ Charlie
+   The companion avatar. Every animation is a class the component swaps by mood, so a state
+   change is one re-render and nothing runs when the character is hidden or still. */
+@keyframes ch-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.028); } }
+@keyframes ch-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 35% { transform: translateY(-2.4px) rotate(-1deg); } 70% { transform: translateY(1.2px) rotate(1deg); } }
+@keyframes ch-ahoge { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(9deg); } }
+@keyframes ch-aura { 0%, 100% { opacity: 0.72; transform: scale(1); } 50% { opacity: 1; transform: scale(1.045); } }
+@keyframes ch-mouth { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1.15); } }
+@keyframes ch-pulse { 0% { opacity: 0.75; transform: scale(0.9); } 100% { opacity: 0; transform: scale(2.1); } }
+@keyframes ch-dots { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes ch-bars { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+@keyframes ch-bar { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
+@keyframes ch-sparkle { 0%, 100% { opacity: 0.55; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes ch-panel-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+.ch-breathe { animation: ch-breathe 4.4s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 206px; }
+.ch-bob { animation: ch-bob 6.2s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 140px; }
+.ch-ahoge { animation: ch-ahoge 3.6s ease-in-out infinite; transform-box: view-box; transform-origin: 104px 47px; }
+.ch-aura { animation: ch-aura 5.4s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 112px; }
+.ch-mouth { animation: ch-mouth 0.34s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 125px; }
+.ch-pulse { animation: ch-pulse 1.4s ease-out infinite; transform-box: view-box; transform-origin: 146.5px 102px; }
+.ch-dots { animation: ch-dots 1.6s ease-in-out infinite; }
+.ch-dot-2 { animation: ch-dots 1.6s ease-in-out 0.22s infinite; }
+.ch-dot-3 { animation: ch-dots 1.6s ease-in-out 0.44s infinite; }
+.ch-bars { animation: ch-bars 0.9s ease-in-out infinite; }
+.ch-bar, .ch-bar-2, .ch-bar-3 { transform-box: fill-box; transform-origin: center; animation: ch-bar 0.62s ease-in-out infinite; }
+.ch-bar-2 { animation-duration: 0.5s; animation-delay: 0.1s; }
+.ch-bar-3 { animation-duration: 0.74s; animation-delay: 0.05s; }
+.ch-sparkle { animation: ch-sparkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ch-panel-in { animation: ch-panel-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-breathe, .ch-bob, .ch-ahoge, .ch-aura, .ch-mouth, .ch-pulse,
+  .ch-dots, .ch-dot-2, .ch-dot-3, .ch-bars, .ch-bar, .ch-bar-2, .ch-bar-3,
+  .ch-sparkle, .ch-panel-in { animation: none !important; }
+}

@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, SLOTS, type Session } from '@/lib/api';
+import { charlieBus } from '@/lib/charlie';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -20,9 +21,19 @@ export default function Reservations({ session }: { session: Session }) {
   const reload = () => qc.invalidateQueries({ queryKey: ['reservations'] });
   const reserve = useMutation({
     mutationFn: () => api.reserve({ roomId: Number(roomId), reservedBy: session.username, date, timeSlot: slot }),
-    onSuccess: reload,
+    onSuccess: () => {
+      reload();
+      charlieBus.emit({ mood: 'happy', message: 'Réservation enregistrée. Je la garde à l’œil.' });
+    },
+    onError: () => charlieBus.emit({ mood: 'error', message: 'Cette réservation n’a pas pu être enregistrée.' }),
   });
-  const cancel = useMutation({ mutationFn: (id: number) => api.cancel(id), onSuccess: reload });
+  const cancel = useMutation({
+    mutationFn: (id: number) => api.cancel(id),
+    onSuccess: () => {
+      reload();
+      charlieBus.emit({ mood: 'happy', message: 'Réservation annulée.' });
+    },
+  });
   const V = res.data ?? [];
   const taken = (s: string) => V.some((v) => v.roomId === Number(roomId) && v.date === date && v.timeSlot === s);
   const roomName = (id: number) => rooms.data?.find((r) => r.id === id)?.name ?? `Salle ${id}`;
