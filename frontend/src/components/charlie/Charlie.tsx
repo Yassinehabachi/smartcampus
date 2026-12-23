@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EyeOff, Volume2, VolumeX, X } from 'lucide-react';
 import {
-  charlieBus, charliePrefs, speak, speechAvailable, stopSpeaking, useCharliePrefs,
+  charlieBus, charliePrefs, perform, speechAvailable, stopSpeaking, takeGreeting, useCharliePrefs,
+  HIDE_LINE, SHOW_LINE, VOICE_ON_LINE,
   type CharlieMood,
 } from '@/lib/charlie';
 import { AssistantChat } from '@/components/AssistantChat';
@@ -62,15 +63,37 @@ export function Charlie() {
   }, []);
 
   const hide = useCallback(() => {
+    // Whatever was being said stops here: a goodbye never talks over the assistant.
     stopSpeech.current();
-    setSpeaking(false);
-    setOpen(false);
-    setBubble(null);
-    charliePrefs.set({ enabled: false });
-  }, []);
+    const leave = () => {
+      setSpeaking(false);
+      setOpen(false);
+      setBubble(null);
+      charliePrefs.set({ enabled: false });
+    };
+    if (!prefs.voice || !speechAvailable()) {
+      leave();
+      return;
+    }
+    setSpeaking(true);
+    setMood('speaking');
+    // Hard stop after two seconds even if the engine never reports the end of the line.
+    const fallback = window.setTimeout(leave, 2200);
+    stopSpeech.current = perform(HIDE_LINE, {
+      onDone: () => {
+        window.clearTimeout(fallback);
+        leave();
+      },
+    });
+  }, [prefs.voice]);
 
   // Reactions from the rest of the app: a confirmed booking, a finished deploy, an error.
   useEffect(() => charlieBus.subscribe((event) => {
+    // A failure is never read out loud, and it cuts whatever was being said.
+    if (event.mood === 'error') {
+      stopSpeech.current();
+      setSpeaking(false);
+    }
     flash(event.mood, event.mood === 'happy' ? 2800 : 2000);
     if (event.message) showBubble(event.message, event.mood === 'error' ? 12000 : 7000);
   }), [flash, showBubble]);
@@ -82,6 +105,22 @@ export function Charlie() {
       setBubble(null);
     }
   }, [prefs.enabled]);
+
+  // Saying hello again, once, when the avatar is switched back on.
+  useEffect(() => {
+    if (!prefs.enabled || !takeGreeting()) return;
+    if (!prefs.voice || !speechAvailable()) return;
+    setSpeaking(true);
+    setMood('speaking');
+    const fallback = window.setTimeout(() => { setSpeaking(false); setMood('idle'); }, 2200);
+    stopSpeech.current = perform(SHOW_LINE, {
+      onDone: () => {
+        window.clearTimeout(fallback);
+        setSpeaking(false);
+        flash('happy', 1200);
+      },
+    });
+  }, [prefs.enabled, prefs.voice, flash]);
 
   useEffect(() => () => {
     window.clearTimeout(moodTimer.current);
@@ -101,9 +140,11 @@ export function Charlie() {
       stopSpeech.current();
       setSpeaking(true);
       setMood('speaking');
-      stopSpeech.current = speak(text, () => {
-        setSpeaking(false);
-        flash('happy', 1400);
+      stopSpeech.current = perform(text, {
+        onDone: () => {
+          setSpeaking(false);
+          flash('happy', 1400);
+        },
       });
       showBubble(bubbleText(text), 7000);
       return;
@@ -112,22 +153,32 @@ export function Charlie() {
     if (!open) showBubble(bubbleText(text));
   }, [flash, open, prefs.voice, showBubble]);
 
+  /** An error is never read out loud: the mood goes red, the voice stops. */
+  const handleError = useCallback((message: string) => {
+    stopSpeech.current();
+    setSpeaking(false);
+    setMood('error');
+    showBubble(bubbleText(message), 9000);
+  }, [showBubble]);
+
   const toggleVoice = () => {
     const next = !prefs.voice;
     charliePrefs.set({ voice: next });
     if (!next) {
       stopSpeech.current();
+      stopSpeaking();
       setSpeaking(false);
       flash('idle', 0);
-    } else {
-      flash('happy', 1600);
-      stopSpeech.current = speak('Ma voix est activée. Je peux lire mes réponses à haute voix.', () => {
-        setSpeaking(false);
-        flash('idle', 0);
-      });
-      setSpeaking(true);
-      setMood('speaking');
+      return;
     }
+    setSpeaking(true);
+    setMood('speaking');
+    stopSpeech.current = perform(VOICE_ON_LINE, {
+      onDone: () => {
+        setSpeaking(false);
+        flash('happy', 1200);
+      },
+    });
   };
 
   if (!prefs.enabled) return null;
@@ -166,6 +217,7 @@ export function Charlie() {
             autoFocusInput
             onBusyChange={setThinking}
             onReply={handleReply}
+            onError={handleError}
           />
         </section>
       )}

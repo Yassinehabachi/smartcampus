@@ -52,9 +52,26 @@ small character button in the sidebar footer, and the "Compagnon Charlie" card o
 
 ## Voice
 
-`window.speechSynthesis`, off by default. The browser's own voices are used (French when one is
-installed); no key, no account, no audio upload, nothing to pay. Markdown markers are stripped
-before a reply is read out (`speakable()`).
+`window.speechSynthesis`, **on by default**. The browser's own voices are used, French first, and
+the liveliest of the installed French voices when there is a choice; no key, no account, no audio
+upload, nothing to pay. Markdown markers are stripped before a reply is read out (`speakable()`).
+
+Delivery is not a flat read. `expressivePlan()` turns a reply into a little performance before
+anything is spoken: sentences are split (a colon ends a clause, long sentences break at their
+commas), and each segment gets its own pace, pitch and pause — a lift and a shorter breath on a
+question, more energy on an exclamation, a beat after a very short line so the punchline lands,
+a calmer voice for the long explanations so the short ones stand out, and no two neighbouring
+segments on the same note. The plan is pure and unit-tested; `perform()` plays it one utterance
+per segment so the timing survives.
+
+Rules the voice follows:
+
+- muted means silent, always: replies, greetings and goodbyes;
+- an error is never read out loud, and it cuts whatever was playing;
+- hiding Charlie plays one short line ("Bon, je me cache. À tout à l'heure !") before the avatar
+  goes, with a hard stop at 2.2 s in case the engine never reports the end; coming back plays
+  one short line ("Me revoilà ! Tu m'as manqué."). Both are cancelled by, and cancel, the
+  assistant's speech, so two voices never overlap.
 
 **No microphone input.** The browser's `SpeechRecognition` uploads the audio to the browser
 vendor's speech service, which would break the rule that nothing leaves the machine beyond what
@@ -79,8 +96,10 @@ that cost stated next to it.
 ## Tests
 
 - `src/test/charlie.test.tsx`: opens the panel, hides him and checks the preference survives a
-  remount, keeps voice off by default and remembers it, reacts to an app event, strips Markdown
-  before speaking, and speaks a reply when voice is on (with a stubbed speech engine).
+  remount, checks the voice is on by default and that muting silences replies, greetings and
+  goodbyes, that an error is never spoken, that a reply is delivered in several segments with
+  different rates and pitches, that hiding and showing play their short lines, and the shape of
+  the expressive plan itself (with a stubbed speech engine).
 - `src/test/system.test.tsx`: renders the status page from the API, shows the degraded banner when
   the database is down, shows the session latency, and re-enables Charlie from the page.
 - `src/test/java/com/example/demo/system/SystemStatusControllerTest.java`: the endpoint answers an

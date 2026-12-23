@@ -30,6 +30,8 @@ export interface AssistantChatProps {
   onBusyChange?: (busy: boolean) => void;
   /** Called with the assistant's answer, so Charlie can read it out loud. */
   onReply?: (text: string) => void;
+  /** Called when the answer failed, so Charlie stays quiet instead of reading an error. */
+  onError?: (message: string) => void;
   /** Distinct id when two chats can be on screen at once (page + Charlie's panel). */
   inputId?: string;
   /** The panel is opened by a click, so the caret belongs in the field. */
@@ -45,6 +47,7 @@ export function AssistantChat({
   compact = false,
   onBusyChange,
   onReply,
+  onError,
   inputId = 'assistant-input',
   autoFocusInput = false,
 }: AssistantChatProps) {
@@ -100,9 +103,11 @@ export function AssistantChat({
       }]);
       onReply?.(answer.reply);
     } catch (cause) {
-      setError(cause instanceof ApiError
+      const message = cause instanceof ApiError
         ? cause.message
-        : "L'assistant n'a pas répondu. Réessayez dans un instant.");
+        : "L'assistant n'a pas répondu. Réessayez dans un instant.";
+      setError(message);
+      onError?.(message);
     } finally {
       setPending(false);
     }
